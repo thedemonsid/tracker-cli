@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1759915970222,
+      "tag": "0000_exotic_alex_wilder",
+      "breakpoints": true
+    }
+  ]
+}
