@@ -5,15 +5,13 @@ import { categories, taskMaster, tasks } from "../db/schema.js";
 import { and, eq, gte, lt } from "drizzle-orm";
 
 /**
- * Helper function: find or create today's task master record
- * Ensures we always get a valid record (never undefined)
+ * Helper: find or create today's task master
  */
 async function getOrCreateTodayMaster() {
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
   const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
 
-  // Try to find today's master
   let record = await db
     .select()
     .from(taskMaster)
@@ -24,7 +22,6 @@ async function getOrCreateTodayMaster() {
     .limit(1)
     .then(rows => rows[0]);
 
-  // If not found, insert it
   if (!record) {
     await db.insert(taskMaster).values({ taskDate: now });
     [record] = await db
@@ -45,7 +42,7 @@ async function getOrCreateTodayMaster() {
 }
 
 /**
- * Helper: find or create category by name
+ * Helper: find or create category
  */
 async function getOrCreateCategory(categoryName: string): Promise<number> {
   const existing = await db
@@ -82,13 +79,9 @@ export const startCommand = new Command("start")
     console.log(chalk.cyan(`🚀 Starting task: ${taskName} [${categoryName}]`));
 
     try {
-      // 1️⃣ Get today's master record (always exists after this)
       const todayMaster = await getOrCreateTodayMaster();
-
-      // 2️⃣ Find or create category
       const categoryId = await getOrCreateCategory(categoryName);
 
-      // 3️⃣ Insert new task
       const newTask = {
         taskMasterId: todayMaster.id,
         categoryId,
@@ -96,8 +89,11 @@ export const startCommand = new Command("start")
       };
 
       await db.insert(tasks).values(newTask);
+
       console.log(chalk.green(`✅ Task '${taskName}' started successfully.`));
+      process.exit(0); // ✅ Exit on success
     } catch (error) {
       console.error(chalk.red("❌ Failed to start task:"), error);
+      process.exit(1); // ❌ Exit on failure
     }
   });

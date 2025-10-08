@@ -6,6 +6,7 @@ import { sprintCommand } from "./commands/sprint.js";
 import { progressCommand } from "./commands/progress.js";
 import { stopCommand } from "./commands/stop.js";
 import { summaryCommand } from "./commands/summary.js";
+import { todayCommand } from "./commands/today.js";
 
 const program = new Command();
 
@@ -21,5 +22,6 @@ program.addCommand(sprintCommand);
 program.addCommand(progressCommand);
 program.addCommand(stopCommand);
 program.addCommand(summaryCommand);
+program.addCommand(todayCommand);
 
 program.parse();
