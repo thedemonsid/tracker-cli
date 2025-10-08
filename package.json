@@ -1,15 +1,24 @@
 {
   "name": "tracker-cli",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "🧠 Productivity & Focus Tracker CLI - Track your tasks and sprints like a pro",
+  "main": "dist/src/cli.js",
   "type": "module",
+  "bin": {
+    "tracker": "dist/src/cli.js"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "pnpm tsx src/index.ts",
+    "dev": "pnpm tsx src/cli.ts",
+    "build": "tsc",
+    "start": "node dist/cli.js",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm run clean && pnpm run build",
+    "link:local": "pnpm run build && npm link"
   },
   "keywords": [],
   "author": "",
