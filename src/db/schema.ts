@@ -1,49 +1,74 @@
+import { relations } from "drizzle-orm";
 import {
-  mysqlTable,
-  varchar,
+  index,
   int,
-  datetime,
-  text,
-  tinyint,
   mysqlEnum,
+  mysqlTable,
+  primaryKey,
+  text,
   timestamp,
+  tinyint,
+  varchar,
 } from "drizzle-orm/mysql-core";
 
-export const taskMaster = mysqlTable("task_master", {
-  id: int("id").autoincrement().primaryKey(),
-  taskDate: datetime("task_date").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
+// Timestamps helper
+const timestamps = {
+  createdAt: timestamp("created_at", { mode: "string", fsp: 0 }).defaultNow(),
+  updatedAt: timestamp("updated_at", { mode: "string", fsp: 0 }).defaultNow().onUpdateNow(),
+};
 
+// Categories table
 export const categories = mysqlTable("categories", {
-  id: int("id").autoincrement().primaryKey(),
+  id: int('id').primaryKey().autoincrement(),
   name: varchar("name", { length: 100 }).notNull().unique(),
-  colorCode: varchar("color_code", { length: 7 }).default("#FFFFFF"),
-  createdAt: timestamp("created_at").defaultNow(),
+  description: text("description"),
+  ...timestamps
 });
 
+// Tasks table
 export const tasks = mysqlTable("tasks", {
-  id: int("id").autoincrement().primaryKey(),
-  taskMasterId: int("task_master_id").notNull(),
-  categoryId: int("category_id").notNull(),
+  id: int('id').primaryKey().autoincrement(),
   name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  categoryId: int("category_id").references(() => categories.id).notNull(),
   status: mysqlEnum("status", ["pending", "in_progress", "completed"]).default(
     "in_progress"
   ),
-  progressPercent: tinyint("progress_percent").default(0),
-  remarks: text("remarks"),
-  startTime: datetime("start_time").default(new Date()),
-  endTime: datetime("end_time"),
-  totalDurationMinutes: int("total_duration_minutes"),
-});
-
+  ...timestamps,
+},
+  (table) => [
+    index("task_category_id_idx").on(table.categoryId),
+    index("task_status_idx").on(table.status)
+  ]
+)
+// Task Sprints table with per-task sprint_id
 export const taskSprints = mysqlTable("task_sprints", {
-  id: int("id").autoincrement().primaryKey(),
-  taskId: int("task_id").notNull(),
-  sprintStart: datetime("sprint_start").default(new Date()),
-  sprintEnd: datetime("sprint_end"),
-  focusLevel: mysqlEnum("focus_level", ["low", "medium", "high"]).default(
-    "high"
-  ),
-  remarks: text("remarks"),
-});
+  taskId: int("task_id").references(() => tasks.id, { onDelete: "cascade" }).notNull(),
+  sprintId: int("sprint_id").notNull(),
+  sprintStart: timestamp("sprint_start", { mode: "string" }).defaultNow(),
+  targetDurationMinutes: int("target_duration_minutes").notNull(),
+  sprintNotes: text("sprint_notes"),
+  sprintEnd: timestamp("sprint_end", { mode: "string" }),
+  isCompleted: tinyint("is_completed").default(0),
+  ...timestamps
+},
+  (table) => [
+    primaryKey({ columns: [table.taskId, table.sprintId] }),
+    index("sprint_started_at_idx").on(table.sprintStart)
+  ]
+);
+
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
+  taskSprints: many(taskSprints),
+  category: one(categories, {
+    fields: [tasks.categoryId],
+    references: [categories.id]
+  }),
+}));
+
+export const taskSprintsRelations = relations(taskSprints, ({ one }) => ({
+  task: one(tasks, {
+    fields: [taskSprints.taskId],
+    references: [tasks.id]
+  }),
+}));

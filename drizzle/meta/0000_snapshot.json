@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "bc3e2bc7-f592-4e36-93fe-cb7f01078953",
+  "id": "8f6d6dc9-6d78-47a1-9f98-180b8ed411c0",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "categories": {
@@ -21,20 +21,28 @@
           "notNull": true,
           "autoincrement": false
         },
-        "color_code": {
-          "name": "color_code",
-          "type": "varchar(7)",
+        "description": {
+          "name": "description",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false,
-          "default": "'#FFFFFF'"
+          "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp",
+          "type": "timestamp(0)",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
+          "default": "(now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "onUpdate": true,
           "default": "(now())"
         }
       },
@@ -58,55 +66,9 @@
       },
       "checkConstraint": {}
     },
-    "task_master": {
-      "name": "task_master",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "task_date": {
-          "name": "task_date",
-          "type": "datetime",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "(now())"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "task_master_id": {
-          "name": "task_master_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
     "task_sprints": {
       "name": "task_sprints",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
         "task_id": {
           "name": "task_id",
           "type": "int",
@@ -114,44 +76,98 @@
           "notNull": true,
           "autoincrement": false
         },
-        "sprint_start": {
-          "name": "sprint_start",
-          "type": "datetime",
+        "sprint_id": {
+          "name": "sprint_id",
+          "type": "int",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'2025-10-08 09:32:50.215'"
-        },
-        "sprint_end": {
-          "name": "sprint_end",
-          "type": "datetime",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
-        "focus_level": {
-          "name": "focus_level",
-          "type": "enum('low','medium','high')",
+        "sprint_start": {
+          "name": "sprint_start",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
-          "default": "'high'"
+          "default": "(now())"
         },
-        "remarks": {
-          "name": "remarks",
+        "target_duration_minutes": {
+          "name": "target_duration_minutes",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sprint_notes": {
+          "name": "sprint_notes",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "sprint_end": {
+          "name": "sprint_end",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_completed": {
+          "name": "is_completed",
+          "type": "tinyint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(0)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(0)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "task_sprints_id": {
-          "name": "task_sprints_id",
+      "indexes": {
+        "sprint_started_at_idx": {
+          "name": "sprint_started_at_idx",
           "columns": [
+            "sprint_start"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "task_sprints_task_id_tasks_id_fk": {
+          "name": "task_sprints_task_id_tasks_id_fk",
+          "tableFrom": "task_sprints",
+          "tableTo": "tasks",
+          "columnsFrom": [
+            "task_id"
+          ],
+          "columnsTo": [
             "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "task_sprints_task_id_sprint_id_pk": {
+          "name": "task_sprints_task_id_sprint_id_pk",
+          "columns": [
+            "task_id",
+            "sprint_id"
           ]
         }
       },
@@ -168,23 +184,23 @@
           "notNull": true,
           "autoincrement": true
         },
-        "task_master_id": {
-          "name": "task_master_id",
-          "type": "int",
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "category_id": {
           "name": "category_id",
           "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -197,46 +213,55 @@
           "autoincrement": false,
           "default": "'in_progress'"
         },
-        "progress_percent": {
-          "name": "progress_percent",
-          "type": "tinyint",
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(0)",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
-          "default": 0
+          "default": "(now())"
         },
-        "remarks": {
-          "name": "remarks",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "start_time": {
-          "name": "start_time",
-          "type": "datetime",
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(0)",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
-          "default": "'2025-10-08 09:32:50.215'"
-        },
-        "end_time": {
-          "name": "end_time",
-          "type": "datetime",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "total_duration_minutes": {
-          "name": "total_duration_minutes",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
+          "onUpdate": true,
+          "default": "(now())"
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
+      "indexes": {
+        "task_category_id_idx": {
+          "name": "task_category_id_idx",
+          "columns": [
+            "category_id"
+          ],
+          "isUnique": false
+        },
+        "task_status_idx": {
+          "name": "task_status_idx",
+          "columns": [
+            "status"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "tasks_category_id_categories_id_fk": {
+          "name": "tasks_category_id_categories_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {
         "tasks_id": {
           "name": "tasks_id",
