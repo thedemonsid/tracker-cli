@@ -2,6 +2,7 @@ import { Command } from "commander";
 import { db } from "../../db/index.js";
 import { categoriesTable } from "../../db/schema.js";
 import Table from "cli-table3";
+import { formatIST } from "../../utils/date.js";
 
 export const listCategoryCommand = new Command("category")
   .description("List all categories")
@@ -30,12 +31,14 @@ export const listCategoryCommand = new Command("category")
       });
 
       for (const category of categories) {
+        console.log("Raw DB value:", category.created_at);
+        console.log("Type:", typeof category.created_at);
         table.push([
           category.id,
           category.name,
           category.description || "-",
-          category.created_at ? new Date(category.created_at).toLocaleString() : "-",
-          category.updated_at ? new Date(category.updated_at).toLocaleString() : "-",
+          formatIST(category.created_at),
+          formatIST(category.updated_at)
         ]);
       }
 

@@ -12,8 +12,8 @@ import {
 } from "drizzle-orm/mysql-core";
 
 const timestamps = {
-  createdAt: timestamp("created_at", { mode: "string", fsp: 0 }).defaultNow(),
-  updatedAt: timestamp("updated_at", { mode: "string", fsp: 0 }).defaultNow().onUpdateNow(),
+  createdAt: timestamp("created_at", { fsp: 0 }).defaultNow(),
+  updatedAt: timestamp("updated_at", { fsp: 0 }).defaultNow().onUpdateNow(),
 };
 
 export const categoriesTable = mysqlTable("categories", {
