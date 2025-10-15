@@ -42,6 +42,7 @@ export const taskSprintsTable = mysqlTable("task_sprints", {
   taskId: int("task_id").references(() => tasksTable.id, { onDelete: "cascade" }).notNull(),
   sprintId: int("sprint_id").notNull(),
   sprintStart: timestamp("sprint_start", { mode: "string" }).defaultNow(),
+  sprintGoal: text("sprint_goal").default("Work on the current task with dedication"),
   targetDurationMinutes: int("target_duration_minutes").notNull(),
   sprintNotes: text("sprint_notes"),
   sprintEnd: timestamp("sprint_end", { mode: "string" }),

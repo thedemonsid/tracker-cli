@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { db } from "../../db/index.js";
+import { db, closeDatabase } from "../../db/index.js";
 import { categoriesTable } from "../../db/schema.js";
 import Table from "cli-table3";
 import { formatIST } from "../../utils/date.js";
@@ -8,9 +8,12 @@ export const listCategoryCommand = new Command("category")
   .description("List all categories")
   .action(async () => {
     try {
-      const result = await db.select().from(categoriesTable).orderBy(categoriesTable.createdAt);
+      const result = await db
+        .select()
+        .from(categoriesTable)
+        .orderBy(categoriesTable.createdAt);
 
-      const categories = result.map(category => ({
+      const categories = result.map((category) => ({
         id: category.id,
         name: category.name,
         description: category.description,
@@ -20,14 +23,15 @@ export const listCategoryCommand = new Command("category")
 
       if (categories.length === 0) {
         console.log("⚠️  No categories found.");
-        process.exit(0);
+        await closeDatabase();
+        return;
       }
 
       const table = new Table({
         head: ["ID", "Name", "Description", "Created At", "Updated At"],
         colWidths: [5, 30, 40, 25, 25],
         wordWrap: true,
-        wrapOnWordBoundary: true
+        wrapOnWordBoundary: true,
       });
 
       for (const category of categories) {
@@ -36,15 +40,16 @@ export const listCategoryCommand = new Command("category")
           category.name,
           category.description || "-",
           formatIST(category.created_at),
-          formatIST(category.updated_at)
+          formatIST(category.updated_at),
         ]);
       }
 
       console.log(table.toString());
 
-      process.exit(0);
+      await closeDatabase();
     } catch (error) {
       console.error("❌ Error fetching categories:", error);
+      await closeDatabase();
       process.exit(1);
     }
   });

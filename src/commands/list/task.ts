@@ -1,17 +1,21 @@
 import { Command } from "commander";
-import { db } from "../../db/index.js";
+import { db, closeDatabase } from "../../db/index.js";
 import { tasksTable } from "../../db/schema.js";
 import Table from "cli-table3";
 import { formatIST } from "../../utils/date.js";
-import { exit } from "process";
 
-export const listTaskCommand = new Command("task").
-  description("Command to list the tasks")
+export const listTaskCommand = new Command("task")
+  .description("Command to list the tasks")
   .action(async function () {
     try {
-      const result = await db.select().from(tasksTable).orderBy(tasksTable.createdAt);
+      const result = await db
+        .select()
+        .from(tasksTable)
+        .orderBy(tasksTable.createdAt);
       if (result.length <= 0) {
-        throw new Error("No Taks Found")
+        console.log("⚠️  No tasks found.");
+        await closeDatabase();
+        return;
       }
       const tasks = result.map(function (task) {
         return {
@@ -20,14 +24,21 @@ export const listTaskCommand = new Command("task").
           description: task.description,
           status: task.status,
           created_at: task.createdAt,
-          updated_at: task.updatedAt
-        }
-      })
+          updated_at: task.updatedAt,
+        };
+      });
       const table = new Table({
-        head: ["ID", "Status", "Name", "Description", "Created At", "Updated At"],
+        head: [
+          "ID",
+          "Status",
+          "Name",
+          "Description",
+          "Created At",
+          "Updated At",
+        ],
         colWidths: [5, 10, 30, 40, 25, 25],
         wordWrap: true,
-        wrapOnWordBoundary: true
+        wrapOnWordBoundary: true,
       });
       for (const task of tasks) {
         table.push([
@@ -36,15 +47,15 @@ export const listTaskCommand = new Command("task").
           task.name,
           task.description || "-",
           formatIST(task.created_at),
-          formatIST(task.updated_at)
-        ]
-        )
+          formatIST(task.updated_at),
+        ]);
       }
-      console.log(table.toString())
+      console.log(table.toString());
 
-      process.exit(0)
+      await closeDatabase();
     } catch (error) {
       console.error(error);
-      exit(1)
+      await closeDatabase();
+      process.exit(1);
     }
-  })
+  });

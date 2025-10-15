@@ -1,0 +1,1 @@
+ALTER TABLE `task_sprints` ADD `sprint_goal` text DEFAULT ('Work on the current task with dedication');
