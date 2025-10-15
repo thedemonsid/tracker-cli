@@ -11,26 +11,23 @@ import {
   varchar,
 } from "drizzle-orm/mysql-core";
 
-// Timestamps helper
 const timestamps = {
   createdAt: timestamp("created_at", { mode: "string", fsp: 0 }).defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "string", fsp: 0 }).defaultNow().onUpdateNow(),
 };
 
-// Categories table
-export const categories = mysqlTable("categories", {
+export const categoriesTable = mysqlTable("categories", {
   id: int('id').primaryKey().autoincrement(),
   name: varchar("name", { length: 100 }).notNull().unique(),
   description: text("description"),
   ...timestamps
 });
 
-// Tasks table
-export const tasks = mysqlTable("tasks", {
+export const tasksTable = mysqlTable("tasks", {
   id: int('id').primaryKey().autoincrement(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
-  categoryId: int("category_id").references(() => categories.id).notNull(),
+  categoryId: int("category_id").references(() => categoriesTable.id).notNull(),
   status: mysqlEnum("status", ["pending", "in_progress", "completed"]).default(
     "in_progress"
   ),
@@ -41,9 +38,8 @@ export const tasks = mysqlTable("tasks", {
     index("task_status_idx").on(table.status)
   ]
 )
-// Task Sprints table with per-task sprint_id
-export const taskSprints = mysqlTable("task_sprints", {
-  taskId: int("task_id").references(() => tasks.id, { onDelete: "cascade" }).notNull(),
+export const taskSprintsTable = mysqlTable("task_sprints", {
+  taskId: int("task_id").references(() => tasksTable.id, { onDelete: "cascade" }).notNull(),
   sprintId: int("sprint_id").notNull(),
   sprintStart: timestamp("sprint_start", { mode: "string" }).defaultNow(),
   targetDurationMinutes: int("target_duration_minutes").notNull(),
@@ -58,7 +54,7 @@ export const taskSprints = mysqlTable("task_sprints", {
   ]
 );
 
-export const habits = mysqlTable("habits", {
+export const habitsTable = mysqlTable("habits", {
   habitId: int('habit_id').primaryKey().autoincrement(),
   habitName: varchar("habit_name", { length: 255 }).unique().notNull(),
   habitDescription: text("habit_description"),
@@ -68,8 +64,8 @@ export const habits = mysqlTable("habits", {
   (table) => [
     index("habit_status_idx").on(table.status)
   ]);
-export const habitLogs = mysqlTable("habit_logs", {
-  habitId: int('habit_id').references(() => habits.habitId, { onDelete: "cascade" }).notNull(),
+export const habitLogsTable = mysqlTable("habit_logs", {
+  habitId: int('habit_id').references(() => habitsTable.habitId, { onDelete: "cascade" }).notNull(),
   habitLogId: int('habit_log_id'),
   remark: text("remark"),
   logDate: timestamp("log_date", { mode: "string", fsp: 0 }).defaultNow(),
@@ -80,32 +76,32 @@ export const habitLogs = mysqlTable("habit_logs", {
     index("habit_log_created_at_idx").on(table.createdAt)
   ]
 )
-export const tasksRelations = relations(tasks, ({ one, many }) => ({
-  taskSprints: many(taskSprints),
-  category: one(categories, {
-    fields: [tasks.categoryId],
-    references: [categories.id]
+export const tasksRelations = relations(tasksTable, ({ one, many }) => ({
+  taskSprints: many(taskSprintsTable),
+  category: one(categoriesTable, {
+    fields: [tasksTable.categoryId],
+    references: [categoriesTable.id]
   }),
 }));
 
-export const taskSprintsRelations = relations(taskSprints, ({ one }) => ({
-  task: one(tasks, {
-    fields: [taskSprints.taskId],
-    references: [tasks.id]
+export const taskSprintsRelations = relations(taskSprintsTable, ({ one }) => ({
+  task: one(tasksTable, {
+    fields: [taskSprintsTable.taskId],
+    references: [tasksTable.id]
   }),
 }));
 
-export const categoriesRelations = relations(categories, ({ many }) => ({
-  categoriesTasks: many(tasks),
+export const categoriesRelations = relations(categoriesTable, ({ many }) => ({
+  categoriesTasks: many(tasksTable),
 }));
 
-export const habitsRelations = relations(habits, ({ many }) => ({
-  habitLogs: many(habitLogs),
+export const habitsRelations = relations(habitsTable, ({ many }) => ({
+  habitLogs: many(habitLogsTable),
 }))
 
-export const habitLogsRelations = relations(habitLogs, ({ one }) => ({
-  habit: one(habits, {
-    fields: [habitLogs.habitId],
-    references: [habits.habitId]
+export const habitLogsRelations = relations(habitLogsTable, ({ one }) => ({
+  habit: one(habitsTable, {
+    fields: [habitLogsTable.habitId],
+    references: [habitsTable.habitId]
   })
 }));

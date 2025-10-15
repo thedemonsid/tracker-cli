@@ -1,40 +1,37 @@
-
 import { Command } from "commander";
-import { input, select, Separator } from "@inquirer/prompts";
+import { input, select } from "@inquirer/prompts";
+import { db } from "../../db/index.js";
+import { categoriesTable, tasksTable } from "../../db/schema.js";
 
 
 export const createTaskCommand = new Command("task").
   description(
     "Create a new Task"
   ).action(async () => {
-
-    const taskName = await input({ message: "Enter Task name" });
-    const taskDescription = await input({ message: "Enter Task description" });
-    const category = await select({
-      message: "Select category", choices: [
-        {
-          name: 'npm',
-          value: 'npm',
-          description: 'npm is the most popular package manager',
-        },
-        {
-          name: 'yarn',
-          value: 'yarn',
-          description: 'yarn is an awesome package manager',
-        },
-        new Separator(),
-        {
-          name: 'jspm',
-          value: 'jspm',
-          disabled: true,
-        },
-        {
-          name: 'pnpm',
-          value: 'pnpm',
-          disabled: '(pnpm is not available)',
-        },
-      ],
-    });
-
-    console.log({ taskName, taskDescription, category })
+    try {
+      const taskName = await input({ message: "Enter Task name" });
+      const taskDescription = await input({ message: "Enter Task description" });
+      const taskCategories = (await db.select().from(categoriesTable)).map((category) => {
+        return {
+          name: category.name,
+          value: category.id,
+          decription: category.description
+        }
+      })
+      const category = await select({
+        message: "Select category", choices: taskCategories
+      });
+      const task: typeof tasksTable.$inferInsert = {
+        name: taskName,
+        description: taskDescription,
+        categoryId: category,
+        status: "pending"
+      }
+      await db.insert(tasksTable).values(task);
+      console.log("Task created successfully")
+      process.exit(0)
+    } catch (error) {
+      console.log(error)
+      process.exit(1)
+    }
   })
