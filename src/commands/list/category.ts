@@ -31,8 +31,6 @@ export const listCategoryCommand = new Command("category")
       });
 
       for (const category of categories) {
-        console.log("Raw DB value:", category.created_at);
-        console.log("Type:", typeof category.created_at);
         table.push([
           category.id,
           category.name,
