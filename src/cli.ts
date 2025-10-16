@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { createCommand } from "./commands/create.js";
 import { listCommand } from "./commands/list.js";
 import { startCommand } from "./commands/start.js";
+import { stopCommand } from "./commands/stop.js";
 
 
 const program = new Command();
@@ -17,4 +18,5 @@ program
 program.addCommand(createCommand);
 program.addCommand(listCommand)
 program.addCommand(startCommand)
+program.addCommand(stopCommand)
 program.parse();

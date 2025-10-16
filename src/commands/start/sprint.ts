@@ -4,6 +4,7 @@ import { select, input, confirm } from "@inquirer/prompts";
 import dayjs from "dayjs";
 import { and, count, eq } from "drizzle-orm";
 import { db, closeDatabase } from "../../db/index.js";
+import Table from "cli-table3";
 
 export const startSprintCommand = new Command("sprint")
   .description("Start a new sprint for a selected task")
@@ -20,7 +21,6 @@ export const startSprintCommand = new Command("sprint")
 
       if (!tasks.length) {
         console.log("⚠️  No tasks found. Create a task first.");
-        await closeDatabase();
         return;
       }
 
@@ -45,7 +45,6 @@ export const startSprintCommand = new Command("sprint")
 
       if (!sprintStart.isValid()) {
         console.error("❌ Invalid datetime. Use format: YYYY-MM-DD HH:mm");
-        await closeDatabase();
         return;
       }
 
@@ -66,7 +65,6 @@ export const startSprintCommand = new Command("sprint")
         targetDurationMinutes <= 0
       ) {
         console.error("❌ Please enter a valid positive number for duration.");
-        await closeDatabase();
         return;
       }
 
@@ -77,7 +75,6 @@ export const startSprintCommand = new Command("sprint")
 
       if (!confirmStart) {
         console.log("❌ Sprint creation cancelled.");
-        await closeDatabase();
         return;
       }
 
@@ -96,7 +93,6 @@ export const startSprintCommand = new Command("sprint")
         console.log(
           "⚠️  An active sprint for this task already exists and is not completed."
         );
-        await closeDatabase();
         return;
       }
 
@@ -119,16 +115,34 @@ export const startSprintCommand = new Command("sprint")
 
       await db.insert(taskSprintsTable).values(taskSprint);
 
+      const [selectedTask] = await db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, taskId));
+
       console.log(
-        `✅ Sprint started at ${sprintStart.format("DD MMM YYYY, hh:mm A")}`
+        `✅ Sprint started at ${sprintStart.format("DD MMM YYYY, hh:mm A")}\n`
       );
+
+      const table = new Table({
+        head: ["Sprint ID", "Task", "Start Time", "Goal", "Target (min)"],
+        colWidths: [12, 25, 20, 35, 15],
+        wordWrap: true,
+        wrapOnWordBoundary: true,
+      });
+
+      table.push([
+        `#${sprintId}`,
+        selectedTask?.name || "-",
+        sprintStart.format("DD MMM, hh:mm A"),
+        sprintGoal,
+        targetDurationMinutes,
+      ]);
+
+      console.log(table.toString());
+    } catch (err: any) {
+      console.error("💥 Error while starting sprint:", err.message || err);
+    } finally {
       await closeDatabase();
-    } catch (err) {
-      console.error(
-        "❌ Error starting sprint:",
-        err instanceof Error ? err.message : err
-      );
-      await closeDatabase();
-      process.exit(1);
     }
   });

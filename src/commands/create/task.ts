@@ -2,6 +2,9 @@ import { Command } from "commander";
 import { input, select } from "@inquirer/prompts";
 import { db, closeDatabase } from "../../db/index.js";
 import { categoriesTable, tasksTable } from "../../db/schema.js";
+import Table from "cli-table3";
+import { formatIST } from "../../utils/date.js";
+import { eq } from "drizzle-orm";
 
 export const createTaskCommand = new Command("task")
   .description("Create a new Task")
@@ -20,6 +23,12 @@ export const createTaskCommand = new Command("task")
           };
         }
       );
+
+      if (!taskCategories.length) {
+        console.log("⚠️  No categories found. Create a category first.");
+        return;
+      }
+
       const category = await select({
         message: "Select category",
         choices: taskCategories,
@@ -31,11 +40,44 @@ export const createTaskCommand = new Command("task")
         status: "pending",
       };
       await db.insert(tasksTable).values(task);
-      console.log("Task created successfully");
+
+      // Fetch the most recently inserted task for this category
+      const [insertedTask] = await db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.categoryId, category))
+        .orderBy(tasksTable.createdAt)
+        .limit(1);
+
+      const [categoryInfo] = await db
+        .select()
+        .from(categoriesTable)
+        .where(eq(categoriesTable.id, category));
+
+      console.log(`✅ Task created successfully: ${taskName}\n`);
+
+      const table = new Table({
+        head: ["ID", "Status", "Name", "Description", "Category", "Created At"],
+        colWidths: [5, 10, 25, 35, 20, 25],
+        wordWrap: true,
+        wrapOnWordBoundary: true,
+      });
+
+      if (insertedTask) {
+        table.push([
+          insertedTask.id,
+          insertedTask.status,
+          insertedTask.name,
+          insertedTask.description || "-",
+          categoryInfo?.name || "-",
+          formatIST(insertedTask.createdAt),
+        ]);
+      }
+
+      console.log(table.toString());
+    } catch (err: any) {
+      console.error("💥 Error while creating task:", err.message || err);
+    } finally {
       await closeDatabase();
-    } catch (error) {
-      console.log(error);
-      await closeDatabase();
-      process.exit(1);
     }
   });

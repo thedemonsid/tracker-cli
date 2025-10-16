@@ -23,7 +23,6 @@ export const listCategoryCommand = new Command("category")
 
       if (categories.length === 0) {
         console.log("⚠️  No categories found.");
-        await closeDatabase();
         return;
       }
 
@@ -45,11 +44,9 @@ export const listCategoryCommand = new Command("category")
       }
 
       console.log(table.toString());
-
+    } catch (err: any) {
+      console.error("💥 Error while fetching categories:", err.message || err);
+    } finally {
       await closeDatabase();
-    } catch (error) {
-      console.error("❌ Error fetching categories:", error);
-      await closeDatabase();
-      process.exit(1);
     }
   });

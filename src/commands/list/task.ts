@@ -6,27 +6,27 @@ import { formatIST } from "../../utils/date.js";
 
 export const listTaskCommand = new Command("task")
   .description("Command to list the tasks")
-  .action(async function () {
+  .action(async () => {
     try {
       const result = await db
         .select()
         .from(tasksTable)
         .orderBy(tasksTable.createdAt);
+
       if (result.length <= 0) {
         console.log("⚠️  No tasks found.");
-        await closeDatabase();
         return;
       }
-      const tasks = result.map(function (task) {
-        return {
-          id: task.id,
-          name: task.name,
-          description: task.description,
-          status: task.status,
-          created_at: task.createdAt,
-          updated_at: task.updatedAt,
-        };
-      });
+
+      const tasks = result.map((task) => ({
+        id: task.id,
+        name: task.name,
+        description: task.description,
+        status: task.status,
+        created_at: task.createdAt,
+        updated_at: task.updatedAt,
+      }));
+
       const table = new Table({
         head: [
           "ID",
@@ -40,6 +40,7 @@ export const listTaskCommand = new Command("task")
         wordWrap: true,
         wrapOnWordBoundary: true,
       });
+
       for (const task of tasks) {
         table.push([
           task.id,
@@ -50,12 +51,11 @@ export const listTaskCommand = new Command("task")
           formatIST(task.updated_at),
         ]);
       }
-      console.log(table.toString());
 
+      console.log(table.toString());
+    } catch (err: any) {
+      console.error("💥 Error while fetching tasks:", err.message || err);
+    } finally {
       await closeDatabase();
-    } catch (error) {
-      console.error(error);
-      await closeDatabase();
-      process.exit(1);
     }
   });
