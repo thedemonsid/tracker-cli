@@ -15,6 +15,13 @@
       "when": 1760546915929,
       "tag": "0001_short_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1760869386629,
+      "tag": "0002_hot_inhumans",
+      "breakpoints": true
     }
   ]
 }

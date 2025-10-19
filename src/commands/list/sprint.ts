@@ -2,9 +2,8 @@ import { Command } from "commander";
 import { closeDatabase, db } from "../../db/index.js";
 import { taskSprintsTable, tasksTable } from "../../db/schema.js";
 import { select } from "@inquirer/prompts";
-import { eq, min } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import Table from "cli-table3"
-import { time } from "console";
 import { formatTimeWorkedBasedOnStartEnd } from "../../utils/date.js";
 export const listSprintCommand = new Command("sprint")
   .description("command to list the sprint commands")

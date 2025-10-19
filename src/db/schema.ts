@@ -55,28 +55,28 @@ export const taskSprintsTable = mysqlTable("task_sprints", {
   ]
 );
 
-export const habitsTable = mysqlTable("habits", {
-  habitId: int('habit_id').primaryKey().autoincrement(),
-  habitName: varchar("habit_name", { length: 255 }).unique().notNull(),
-  habitDescription: text("habit_description"),
-  status: mysqlEnum("status", ["active", "inactive"]).default("active"),
-  ...timestamps
-},
-  (table) => [
-    index("habit_status_idx").on(table.status)
-  ]);
-export const habitLogsTable = mysqlTable("habit_logs", {
-  habitId: int('habit_id').references(() => habitsTable.habitId, { onDelete: "cascade" }).notNull(),
-  habitLogId: int('habit_log_id'),
-  remark: text("remark"),
-  logDate: timestamp("log_date", { mode: "string", fsp: 0 }).defaultNow(),
-  ...timestamps
-},
-  (table) => [
-    primaryKey({ columns: [table.habitId, table.habitLogId] }),
-    index("habit_log_created_at_idx").on(table.createdAt)
-  ]
-)
+// export const habitsTable = mysqlTable("habits", {
+//   habitId: int('habit_id').primaryKey().autoincrement(),
+//   habitName: varchar("habit_name", { length: 255 }).unique().notNull(),
+//   habitDescription: text("habit_description"),
+//   status: mysqlEnum("status", ["active", "inactive"]).default("active"),
+//   ...timestamps
+// },
+//   (table) => [
+//     index("habit_status_idx").on(table.status)
+//   ]);
+// export const habitLogsTable = mysqlTable("habit_logs", {
+//   habitId: int('habit_id').references(() => habitsTable.habitId, { onDelete: "cascade" }).notNull(),
+//   habitLogId: int('habit_log_id'),
+//   remark: text("remark"),
+//   logDate: timestamp("log_date", { mode: "string", fsp: 0 }).defaultNow(),
+//   ...timestamps
+// },
+//   (table) => [
+//     primaryKey({ columns: [table.habitId, table.habitLogId] }),
+//     index("habit_log_created_at_idx").on(table.createdAt)
+//   ]
+// )
 export const tasksRelations = relations(tasksTable, ({ one, many }) => ({
   taskSprints: many(taskSprintsTable),
   category: one(categoriesTable, {
@@ -96,13 +96,13 @@ export const categoriesRelations = relations(categoriesTable, ({ many }) => ({
   categoriesTasks: many(tasksTable),
 }));
 
-export const habitsRelations = relations(habitsTable, ({ many }) => ({
-  habitLogs: many(habitLogsTable),
-}))
-
-export const habitLogsRelations = relations(habitLogsTable, ({ one }) => ({
-  habit: one(habitsTable, {
-    fields: [habitLogsTable.habitId],
-    references: [habitsTable.habitId]
-  })
-}));
+// export const habitsRelations = relations(habitsTable, ({ many }) => ({
+//   habitLogs: many(habitLogsTable),
+// }))
+//
+// export const habitLogsRelations = relations(habitLogsTable, ({ one }) => ({
+//   habit: one(habitsTable, {
+//     fields: [habitLogsTable.habitId],
+//     references: [habitsTable.habitId]
+//   })
+// }));
