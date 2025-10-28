@@ -31,15 +31,15 @@ export const stopSprintCommand = new Command("sprint")
         return;
       }
 
-      const now = dayjs();
-      const formattedNow = now.format("YYYY-MM-DD HH:mm");
+      // const now = dayjs();
+      // const formattedNow = now.format("YYYY-MM-DD HH:mm");
 
       const sprintEndInput = await input({
-        message: `Sprint end time (press Enter to use default: ${formattedNow}):`,
-        default: formattedNow,
+        message: `Sprint end time (press Enter to use default: ${sprint.sprintStart}):`,
+        default: sprint.sprintStart || "",
       });
 
-      const sprintEnd = dayjs(sprintEndInput, "YYYY-MM-DD HH:mm");
+      const sprintEnd = dayjs(sprint.sprintStart, "YYYY-MM-DD HH:mm");
       if (!sprintEnd.isValid()) {
         console.error("❌ Invalid datetime. Use format: YYYY-MM-DD HH:mm");
         return;
@@ -68,8 +68,7 @@ export const stopSprintCommand = new Command("sprint")
       const actualDuration = sprintEnd.diff(sprintStartTime, "minute");
 
       console.log(
-        `✅ Sprint #${
-          sprint.sprintId
+        `✅ Sprint #${sprint.sprintId
         } successfully stopped at ${sprintEnd.format("YYYY-MM-DD HH:mm")}\n`
       );
 

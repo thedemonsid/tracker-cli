@@ -3,7 +3,6 @@ import { db, closeDatabase } from "../../db/index.js";
 import { categoriesTable } from "../../db/schema.js";
 import Table from "cli-table3";
 import { formatIST } from "../../utils/date.js";
-
 export const listCategoryCommand = new Command("category")
   .description("List all categories")
   .action(async () => {
